@@ -1,0 +1,18 @@
+## Build output
+bin/
+obj/
+
+## Local secrets - NEVER commit this
+**/appsettings.Development.json
+
+## Visual Studio
+.vs/
+*.user
+*.suo
+
+## Rider
+.idea/
+
+## OS
+Thumbs.db
+.DS_Store

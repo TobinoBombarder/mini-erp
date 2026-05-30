@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MiniERP — Retail Management</title>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sidebar-bg:     #0f172a;
+      --sidebar-hover:  #1e293b;
+      --sidebar-active: #3b82f6;
+      --primary:        #3b82f6;
+      --primary-dk:     #2563eb;
+      --bg:             #f1f5f9;
+      --surface:        #ffffff;
+      --border:         #e2e8f0;
+      --text:           #0f172a;
+      --muted:          #64748b;
+      --success:        #10b981;
+      --warning:        #f59e0b;
+      --danger:         #ef4444;
+      --shadow:         0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+      --shadow-md:      0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.04);
+      --radius:         8px;
+      --sidebar-w:      240px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* ── Layout ── */
+    .layout { display: flex; min-height: 100vh; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--sidebar-bg);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 100;
+    }
+
+    .sidebar-brand {
+      padding: 18px 16px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -.3px;
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      width: 30px; height: 30px;
+      background: var(--primary);
+      border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; flex-shrink: 0;
+    }
+
+    .sidebar-nav { padding: 10px 8px; flex: 1; overflow-y: auto; }
+
+    .nav-label {
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase;
+      color: rgba(255,255,255,.28);
+      padding: 14px 8px 4px;
+    }
+
+    .nav-link {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 12px; border-radius: 6px;
+      color: rgba(255,255,255,.6);
+      font-weight: 500; font-size: 13.5px;
+      cursor: pointer; border: none;
+      background: none; width: 100%; text-align: left;
+      transition: background .13s, color .13s;
+      margin-bottom: 1px;
+    }
+
+    .nav-link:hover { background: var(--sidebar-hover); color: #fff; }
+    .nav-link.active { background: var(--primary); color: #fff; }
+    .nav-icon { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0; }
+
+    .sidebar-foot {
+      padding: 12px 16px;
+      border-top: 1px solid rgba(255,255,255,.07);
+      font-size: 11px; color: rgba(255,255,255,.25);
+    }
+
+    /* ── Main ── */
+    .main { flex: 1; margin-left: var(--sidebar-w); display: flex; flex-direction: column; }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 50;
+      box-shadow: 0 1px 3px rgba(0,0,0,.04);
+    }
+
+    .topbar h1 { font-size: 17px; font-weight: 700; }
+
+    .content { padding: 24px; flex: 1; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 8px 15px; border-radius: 6px;
+      font-size: 13px; font-weight: 600;
+      cursor: pointer; border: none;
+      transition: background .13s, box-shadow .13s;
+      line-height: 1.4; white-space: nowrap;
+    }
+
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .btn-primary  { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled)  { background: var(--primary-dk); }
+    .btn-secondary { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+    .btn-secondary:hover:not(:disabled) { background: var(--bg); color: var(--text); }
+    .btn-sm { padding: 5px 11px; font-size: 12px; }
+
+    /* ── Cards ── */
+    .card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+
+    .card-header {
+      padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-header h2 { font-size: 14px; font-weight: 700; }
+
+    /* ── Stats Grid ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+
+    .stat-top { display: flex; justify-content: space-between; align-items: flex-start; }
+
+    .stat-label {
+      font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .5px;
+      color: var(--muted);
+    }
+
+    .stat-icon {
+      width: 34px; height: 34px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; font-size: 16px;
+    }
+
+    .si-green  { background: #dcfce7; }
+    .si-blue   { background: #dbeafe; }
+    .si-purple { background: #ede9fe; }
+    .si-amber  { background: #fef3c7; }
+
+    .stat-value { font-size: 28px; font-weight: 800; line-height: 1; }
+    .stat-sub   { font-size: 11px; color: var(--muted); }
+
+    /* ── Dashboard bottom grid ── */
+    .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    /* ── Tables ── */
+    .table-wrap { overflow-x: auto; }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    thead { background: #f8fafc; }
+
+    th {
+      padding: 9px 16px;
+      text-align: left; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .5px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      color: var(--text); font-size: 13px;
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc; }
+
+    .td-muted  { color: var(--muted); }
+    .td-mono   { font-family: 'SFMono-Regular', Consolas, monospace; font-size: 12px; }
+    .td-right  { text-align: right; }
+    .td-bold   { font-weight: 600; }
+
+    .row-empty td, .row-load td {
+      text-align: center; padding: 36px;
+      color: var(--muted); font-size: 13px;
+    }
+
+    /* ── Badges ── */
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; white-space: nowrap;
+    }
+
+    .b-grey    { background: #f1f5f9; color: #475569; }
+    .b-blue    { background: #dbeafe; color: #1d4ed8; }
+    .b-amber   { background: #fef3c7; color: #b45309; }
+    .b-purple  { background: #ede9fe; color: #6d28d9; }
+    .b-green   { background: #dcfce7; color: #15803d; }
+    .b-red     { background: #fee2e2; color: #991b1b; }
+
+    /* ── Modal ── */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(15,23,42,.5);
+      backdrop-filter: blur(3px);
+      z-index: 1000;
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 12px;
+      box-shadow: 0 25px 60px rgba(0,0,0,.18);
+      width: 100%; max-width: 520px;
+      max-height: 90vh; overflow-y: auto;
+      animation: slideIn .18s ease;
+    }
+
+    .modal.modal-lg { max-width: 660px; }
+
+    @keyframes slideIn {
+      from { transform: translateY(-16px); opacity: 0; }
+      to   { transform: translateY(0);     opacity: 1; }
+    }
+
+    .modal-head {
+      padding: 18px 22px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-head h2 { font-size: 15px; font-weight: 700; }
+
+    .modal-x {
+      width: 28px; height: 28px; border-radius: 6px;
+      background: var(--bg); border: none;
+      cursor: pointer; font-size: 18px; color: var(--muted);
+      display: flex; align-items: center; justify-content: center; line-height: 1;
+    }
+
+    .modal-x:hover { background: var(--border); }
+
+    .modal-body { padding: 20px 22px; }
+
+    .modal-foot {
+      padding: 14px 22px 18px;
+      display: flex; gap: 10px; justify-content: flex-end;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── Forms ── */
+    .fg { display: flex; flex-direction: column; gap: 14px; }
+
+    .fg-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .f-group { display: flex; flex-direction: column; gap: 4px; }
+    .f-group.full { grid-column: 1 / -1; }
+
+    label { font-size: 12px; font-weight: 600; color: var(--text); }
+    label .req { color: var(--danger); margin-left: 2px; }
+
+    input, select, textarea {
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px; color: var(--text);
+      background: var(--surface);
+      font-family: inherit; width: 100%;
+      transition: border-color .13s, box-shadow .13s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59,130,246,.12);
+    }
+
+    textarea { resize: vertical; min-height: 68px; }
+
+    /* ── Order Items Builder ── */
+    .items-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .items-box-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .items-box-head span {
+      font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .5px;
+      color: var(--muted);
+    }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: 1fr 90px 30px;
+      gap: 8px; align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .item-row:last-child { margin-bottom: 0; }
+
+    .item-rm {
+      width: 30px; height: 30px; flex-shrink: 0;
+      background: #fee2e2; border: none;
+      border-radius: 6px; cursor: pointer;
+      color: var(--danger); font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .item-rm:hover { background: #fecaca; }
+
+    /* ── Toast ── */
+    #toasts {
+      position: fixed; top: 18px; right: 18px;
+      z-index: 2000;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+
+    .toast {
+      padding: 11px 16px;
+      border-radius: 8px;
+      font-size: 13px; font-weight: 500;
+      box-shadow: var(--shadow-md);
+      animation: toastIn .22s ease;
+      min-width: 230px; max-width: 360px;
+    }
+
+    @keyframes toastIn {
+      from { transform: translateX(110%); opacity: 0; }
+      to   { transform: translateX(0);   opacity: 1; }
+    }
+
+    .toast-success { background: #f0fdf4; color: #166534; border-left: 4px solid var(--success); }
+    .toast-error   { background: #fef2f2; color: #991b1b; border-left: 4px solid var(--danger);  }
+    .toast-info    { background: #eff6ff; color: #1e40af; border-left: 4px solid var(--primary);  }
+
+    /* ── Misc ── */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .spinner {
+      display: inline-block; width: 16px; height: 16px;
+      border: 2px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin .65s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    small.sub { display: block; font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+    .chip { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ════════ SIDEBAR ════════ -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">⚙</div>
+      <span>MiniERP</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-label">Overview</div>
+      <button class="nav-link active" data-sec="dashboard" onclick="nav('dashboard')">
+        <span class="nav-icon">📊</span> Dashboard
+      </button>
+
+      <div class="nav-label">Catalog</div>
+      <button class="nav-link" data-sec="categories" onclick="nav('categories')">
+        <span class="nav-icon">🏷️</span> Categories
+      </button>
+      <button class="nav-link" data-sec="products" onclick="nav('products')">
+        <span class="nav-icon">📦</span> Products
+      </button>
+
+      <div class="nav-label">Sales</div>
+      <button class="nav-link" data-sec="customers" onclick="nav('customers')">
+        <span class="nav-icon">👥</span> Customers
+      </button>
+      <button class="nav-link" data-sec="orders" onclick="nav('orders')">
+        <span class="nav-icon">🛒</span> Orders
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">MiniERP v1.0 &nbsp;·&nbsp; Portfolio Project</div>
+  </aside>
+
+  <!-- ════════ MAIN ════════ -->
+  <main class="main">
+
+    <header class="topbar">
+      <h1 id="page-title">Dashboard</h1>
+      <div id="topbar-btn"></div>
+    </header>
+
+    <div class="content">
+
+      <!-- ── DASHBOARD ── -->
+      <section id="sec-dashboard" class="section active">
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Total Sales</span>
+              <div class="stat-icon si-green">💰</div>
+            </div>
+            <div class="stat-value" id="s-sales">—</div>
+            <div class="stat-sub">From paid invoices</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Orders</span>
+              <div class="stat-icon si-blue">📋</div>
+            </div>
+            <div class="stat-value" id="s-orders">—</div>
+            <div class="stat-sub">Total placed</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Customers</span>
+              <div class="stat-icon si-purple">👥</div>
+            </div>
+            <div class="stat-value" id="s-customers">—</div>
+            <div class="stat-sub">Registered</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Products</span>
+              <div class="stat-icon si-amber">📦</div>
+            </div>
+            <div class="stat-value" id="s-products">—</div>
+            <div class="stat-sub">In catalog</div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2>⚠️ Low Stock Alerts</h2>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th class="td-right">Stock</th>
+                    <th class="td-right">Threshold</th>
+                  </tr>
+                </thead>
+                <tbody id="tb-lowstock">
+                  <tr class="row-load"><td colspan="3"><span class="spinner"></span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>🕐 Recent Orders</h2>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Customer</th>
+                    <th>Status</th>
+                    <th class="td-right">Total</th>
+                  </tr>
+                </thead>
+                <tbody id="tb-recent">
+                  <tr class="row-load"><td colspan="4"><span class="spinner"></span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── CATEGORIES ── -->
+      <section id="sec-categories" class="section">
+        <div class="card">
+          <div class="card-header">
+            <h2>All Categories</h2>
+            <button class="btn btn-primary btn-sm" onclick="openCategoryModal()">+ Add Category</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:60px">ID</th>
+                  <th>Name</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody id="tb-categories">
+                <tr class="row-load"><td colspan="3"><span class="spinner"></span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── PRODUCTS ── -->
+      <section id="sec-products" class="section">
+        <div class="card">
+          <div class="card-header">
+            <h2>All Products</h2>
+            <button class="btn btn-primary btn-sm" onclick="openProductModal()">+ Add Product</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:60px">ID</th>
+                  <th>Name</th>
+                  <th>Category</th>
+                  <th class="td-right">Price</th>
+                  <th class="td-right">Stock</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="tb-products">
+                <tr class="row-load"><td colspan="6"><span class="spinner"></span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── CUSTOMERS ── -->
+      <section id="sec-customers" class="section">
+        <div class="card">
+          <div class="card-header">
+            <h2>All Customers</h2>
+            <button class="btn btn-primary btn-sm" onclick="openCustomerModal()">+ Add Customer</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:60px">ID</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>City</th>
+                </tr>
+              </thead>
+              <tbody id="tb-customers">
+                <tr class="row-load"><td colspan="5"><span class="spinner"></span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── ORDERS ── -->
+      <section id="sec-orders" class="section">
+        <div class="card">
+          <div class="card-header">
+            <h2>Sales Orders</h2>
+            <button class="btn btn-primary btn-sm" onclick="openOrderModal()">+ New Order</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Order #</th>
+                  <th>Customer</th>
+                  <th>Date</th>
+                  <th class="td-right">Items</th>
+                  <th>Status</th>
+                  <th class="td-right">Total</th>
+                  <th>Invoice</th>
+                </tr>
+              </thead>
+              <tbody id="tb-orders">
+                <tr class="row-load"><td colspan="7"><span class="spinner"></span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /content -->
+  </main>
+</div><!-- /layout -->
+
+<!-- ════════ MODAL ════════ -->
+<div id="overlay" class="overlay" style="display:none" onclick="overlayClick(event)">
+  <div class="modal" id="modal-box">
+    <div class="modal-head">
+      <h2 id="modal-title"></h2>
+      <button class="modal-x" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-foot" id="modal-foot"></div>
+  </div>
+</div>
+
+<!-- ════════ TOASTS ════════ -->
+<div id="toasts"></div>
+
+<script>
+'use strict';
+
+/* ─── Config ─── */
+const API = '/api';
+
+/* ─── App State ─── */
+let categories = [];
+let products   = [];
+let customers  = [];
+
+/* ─────────────────────────────────────────
+   NAVIGATION
+──────────────────────────────────────────*/
+const TITLES = {
+  dashboard:  'Dashboard',
+  categories: 'Categories',
+  products:   'Products',
+  customers:  'Customers',
+  orders:     'Sales Orders',
+};
+
+const LOADERS = {
+  dashboard:  loadDashboard,
+  categories: loadCategories,
+  products:   loadProducts,
+  customers:  loadCustomers,
+  orders:     loadOrders,
+};
+
+function nav(sec) {
+  document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+  document.querySelector(`[data-sec="${sec}"]`).classList.add('active');
+  document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+  document.getElementById(`sec-${sec}`).classList.add('active');
+  document.getElementById('page-title').textContent = TITLES[sec];
+  LOADERS[sec]?.();
+}
+
+/* ─────────────────────────────────────────
+   HTTP HELPERS
+──────────────────────────────────────────*/
+async function apiFetch(path, opts = {}) {
+  const res = await fetch(`${API}${path}`, {
+    headers: { 'Content-Type': 'application/json', ...opts.headers },
+    ...opts,
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.message || `HTTP ${res.status}`);
+  }
+  if (res.status === 204) return null;
+  return res.json();
+}
+
+const apiGet  = path       => apiFetch(path);
+const apiPost = (path, body) => apiFetch(path, { method: 'POST', body: JSON.stringify(body) });
+
+/* ─────────────────────────────────────────
+   TOAST
+──────────────────────────────────────────*/
+function toast(msg, type = 'info') {
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.textContent = msg;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 3800);
+}
+
+/* ─────────────────────────────────────────
+   MODAL
+──────────────────────────────────────────*/
+function openModal(title, bodyHtml, footHtml, large = false) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML   = bodyHtml;
+  document.getElementById('modal-foot').innerHTML   = footHtml;
+  document.getElementById('modal-box').className    = 'modal' + (large ? ' modal-lg' : '');
+  document.getElementById('overlay').style.display  = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('overlay').style.display = 'none';
+}
+
+function overlayClick(e) {
+  if (e.target.id === 'overlay') closeModal();
+}
+
+/* ─────────────────────────────────────────
+   FORMATTERS
+──────────────────────────────────────────*/
+function money(v) {
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(v);
+}
+
+function dateStr(iso) {
+  return new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function statusBadge(s) {
+  const cls = {
+    Pending:    'b-grey',
+    Confirmed:  'b-blue',
+    Processing: 'b-amber',
+    Shipped:    'b-purple',
+    Delivered:  'b-green',
+    Cancelled:  'b-red',
+    Issued:     'b-blue',
+    Paid:       'b-green',
+    Overdue:    'b-red',
+    Draft:      'b-grey',
+  };
+  return `<span class="badge ${cls[s] || 'b-grey'}">${s}</span>`;
+}
+
+function emptyRow(cols, msg = 'No records found') {
+  return `<tr class="row-empty"><td colspan="${cols}">— ${msg} —</td></tr>`;
+}
+
+function loadRow(cols) {
+  return `<tr class="row-load"><td colspan="${cols}"><span class="spinner"></span></td></tr>`;
+}
+
+function submitBtn(id) {
+  return document.querySelector(`#modal-foot .btn-primary`);
+}
+
+function setBusy(btn, label) { btn.disabled = true;  btn.textContent = label; }
+function setIdle(btn, label) { btn.disabled = false; btn.textContent = label; }
+
+/* ─────────────────────────────────────────
+   DASHBOARD
+──────────────────────────────────────────*/
+async function loadDashboard() {
+  try {
+    const d = await apiGet('/dashboard');
+    document.getElementById('s-sales').textContent     = money(d.totalSalesAmount);
+    document.getElementById('s-orders').textContent    = d.totalOrdersCount;
+    document.getElementById('s-customers').textContent = d.totalCustomersCount;
+    document.getElementById('s-products').textContent  = d.totalProductsCount;
+
+    const lsTbody = document.getElementById('tb-lowstock');
+    lsTbody.innerHTML = d.lowStockAlerts.length === 0
+      ? `<tr class="row-empty"><td colspan="3">✅ All products are well stocked</td></tr>`
+      : d.lowStockAlerts.map(a => `
+          <tr>
+            <td class="td-bold">${a.productName}</td>
+            <td class="td-right" style="color:#b45309;font-weight:700">${a.stockQuantity}</td>
+            <td class="td-right td-muted">${a.lowStockThreshold}</td>
+          </tr>`).join('');
+
+    const recTbody = document.getElementById('tb-recent');
+    recTbody.innerHTML = d.recentOrders.length === 0
+      ? emptyRow(4, 'No orders yet')
+      : d.recentOrders.map(o => `
+          <tr>
+            <td class="td-mono td-muted">#${o.orderId}</td>
+            <td class="td-bold">${o.customerName}</td>
+            <td>${statusBadge(o.status)}</td>
+            <td class="td-right">${money(o.totalAmount)}</td>
+          </tr>`).join('');
+  } catch (err) {
+    toast('Dashboard error: ' + err.message, 'error');
+    document.getElementById('tb-lowstock').innerHTML = emptyRow(3, 'Error loading data');
+    document.getElementById('tb-recent').innerHTML   = emptyRow(4, 'Error loading data');
+  }
+}
+
+/* ─────────────────────────────────────────
+   CATEGORIES
+──────────────────────────────────────────*/
+async function loadCategories() {
+  document.getElementById('tb-categories').innerHTML = loadRow(3);
+  try {
+    categories = await apiGet('/categories');
+    document.getElementById('tb-categories').innerHTML = categories.length === 0
+      ? emptyRow(3)
+      : categories.map(c => `
+          <tr>
+            <td class="td-mono td-muted">${c.id}</td>
+            <td class="td-bold">${c.name}</td>
+            <td class="td-muted">${c.description || '—'}</td>
+          </tr>`).join('');
+  } catch (err) {
+    document.getElementById('tb-categories').innerHTML = emptyRow(3, 'Failed to load');
+    toast('Categories: ' + err.message, 'error');
+  }
+}
+
+function openCategoryModal() {
+  openModal(
+    'Add Category',
+    `<form id="f-cat" class="fg" onsubmit="submitCategory(event)">
+      <div class="f-group">
+        <label>Name <span class="req">*</span></label>
+        <input name="name" type="text" required maxlength="100" placeholder="e.g. Electronics" autofocus />
+      </div>
+      <div class="f-group">
+        <label>Description</label>
+        <textarea name="description" placeholder="Optional description" rows="3"></textarea>
+      </div>
+    </form>`,
+    `<button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+     <button class="btn btn-primary" onclick="document.getElementById('f-cat').requestSubmit()">Save Category</button>`
+  );
+}
+
+async function submitCategory(e) {
+  e.preventDefault();
+  const f   = e.target;
+  const btn = submitBtn();
+  setBusy(btn, 'Saving…');
+  try {
+    await apiPost('/categories', {
+      name: f.name.value,
+      description: f.description.value || null,
+    });
+    closeModal();
+    toast('Category created!', 'success');
+    loadCategories();
+  } catch (err) {
+    toast('Error: ' + err.message, 'error');
+    setIdle(btn, 'Save Category');
+  }
+}
+
+/* ─────────────────────────────────────────
+   PRODUCTS
+──────────────────────────────────────────*/
+async function loadProducts() {
+  document.getElementById('tb-products').innerHTML = loadRow(6);
+  try {
+    [products, categories] = await Promise.all([apiGet('/products'), apiGet('/categories')]);
+    document.getElementById('tb-products').innerHTML = products.length === 0
+      ? emptyRow(6)
+      : products.map(p => `
+          <tr>
+            <td class="td-mono td-muted">${p.id}</td>
+            <td>
+              <span class="td-bold">${p.name}</span>
+              ${p.description ? `<small class="sub">${p.description.slice(0, 55)}${p.description.length > 55 ? '…' : ''}</small>` : ''}
+            </td>
+            <td><span class="badge b-blue">${p.categoryName}</span></td>
+            <td class="td-right td-bold">${money(p.price)}</td>
+            <td class="td-right" style="font-weight:600;color:${p.isLowStock ? '#b45309' : '#15803d'}">${p.stockQuantity}</td>
+            <td>${p.isLowStock
+                  ? '<span class="badge b-amber">Low Stock</span>'
+                  : '<span class="badge b-green">In Stock</span>'}</td>
+          </tr>`).join('');
+  } catch (err) {
+    document.getElementById('tb-products').innerHTML = emptyRow(6, 'Failed to load');
+    toast('Products: ' + err.message, 'error');
+  }
+}
+
+function openProductModal() {
+  if (categories.length === 0) {
+    toast('Create a category first.', 'info');
+    return;
+  }
+  const catOpts = categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  openModal(
+    'Add Product',
+    `<form id="f-prod" class="fg-2" onsubmit="submitProduct(event)">
+      <div class="f-group full">
+        <label>Name <span class="req">*</span></label>
+        <input name="name" type="text" required maxlength="200" placeholder="Product name" autofocus />
+      </div>
+      <div class="f-group full">
+        <label>Description</label>
+        <textarea name="description" placeholder="Optional description"></textarea>
+      </div>
+      <div class="f-group">
+        <label>Price (USD) <span class="req">*</span></label>
+        <input name="price" type="number" required min="0.01" step="0.01" placeholder="0.00" />
+      </div>
+      <div class="f-group">
+        <label>Category <span class="req">*</span></label>
+        <select name="categoryId" required>
+          <option value="">Select…</option>
+          ${catOpts}
+        </select>
+      </div>
+      <div class="f-group">
+        <label>Stock Quantity</label>
+        <input name="stockQty" type="number" min="0" value="0" />
+      </div>
+      <div class="f-group">
+        <label>Low Stock Threshold</label>
+        <input name="threshold" type="number" min="1" value="5" />
+      </div>
+    </form>`,
+    `<button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+     <button class="btn btn-primary" onclick="document.getElementById('f-prod').requestSubmit()">Save Product</button>`
+  );
+}
+
+async function submitProduct(e) {
+  e.preventDefault();
+  const f   = e.target;
+  const btn = submitBtn();
+  setBusy(btn, 'Saving…');
+  try {
+    await apiPost('/products', {
+      name:              f.name.value,
+      description:       f.description.value || null,
+      price:             parseFloat(f.price.value),
+      categoryId:        parseInt(f.categoryId.value),
+      stockQuantity:     parseInt(f.stockQty.value),
+      lowStockThreshold: parseInt(f.threshold.value),
+    });
+    closeModal();
+    toast('Product created!', 'success');
+    loadProducts();
+  } catch (err) {
+    toast('Error: ' + err.message, 'error');
+    setIdle(btn, 'Save Product');
+  }
+}
+
+/* ─────────────────────────────────────────
+   CUSTOMERS
+──────────────────────────────────────────*/
+async function loadCustomers() {
+  document.getElementById('tb-customers').innerHTML = loadRow(5);
+  try {
+    customers = await apiGet('/customers');
+    document.getElementById('tb-customers').innerHTML = customers.length === 0
+      ? emptyRow(5)
+      : customers.map(c => `
+          <tr>
+            <td class="td-mono td-muted">${c.id}</td>
+            <td class="td-bold">${c.fullName}</td>
+            <td>${c.email}</td>
+            <td class="td-muted">${c.phone || '—'}</td>
+            <td class="td-muted">${c.city || '—'}</td>
+          </tr>`).join('');
+  } catch (err) {
+    document.getElementById('tb-customers').innerHTML = emptyRow(5, 'Failed to load');
+    toast('Customers: ' + err.message, 'error');
+  }
+}
+
+function openCustomerModal() {
+  openModal(
+    'Add Customer',
+    `<form id="f-cust" class="fg-2" onsubmit="submitCustomer(event)">
+      <div class="f-group">
+        <label>First Name <span class="req">*</span></label>
+        <input name="firstName" type="text" required maxlength="100" placeholder="John" autofocus />
+      </div>
+      <div class="f-group">
+        <label>Last Name <span class="req">*</span></label>
+        <input name="lastName" type="text" required maxlength="100" placeholder="Doe" />
+      </div>
+      <div class="f-group">
+        <label>Email <span class="req">*</span></label>
+        <input name="email" type="email" required placeholder="john@example.com" />
+      </div>
+      <div class="f-group">
+        <label>Phone</label>
+        <input name="phone" type="text" placeholder="+1 555 000 0000" maxlength="20" />
+      </div>
+      <div class="f-group full">
+        <label>Address</label>
+        <input name="address" type="text" placeholder="123 Main Street" maxlength="300" />
+      </div>
+      <div class="f-group">
+        <label>City</label>
+        <input name="city" type="text" placeholder="New York" maxlength="100" />
+      </div>
+      <div class="f-group">
+        <label>Postal Code</label>
+        <input name="postalCode" type="text" placeholder="10001" maxlength="20" />
+      </div>
+    </form>`,
+    `<button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+     <button class="btn btn-primary" onclick="document.getElementById('f-cust').requestSubmit()">Save Customer</button>`
+  );
+}
+
+async function submitCustomer(e) {
+  e.preventDefault();
+  const f   = e.target;
+  const btn = submitBtn();
+  setBusy(btn, 'Saving…');
+  try {
+    await apiPost('/customers', {
+      firstName:  f.firstName.value,
+      lastName:   f.lastName.value,
+      email:      f.email.value,
+      phone:      f.phone.value || null,
+      address:    f.address.value || null,
+      city:       f.city.value || null,
+      postalCode: f.postalCode.value || null,
+    });
+    closeModal();
+    toast('Customer created!', 'success');
+    loadCustomers();
+  } catch (err) {
+    toast('Error: ' + err.message, 'error');
+    setIdle(btn, 'Save Customer');
+  }
+}
+
+/* ─────────────────────────────────────────
+   ORDERS
+──────────────────────────────────────────*/
+async function loadOrders() {
+  document.getElementById('tb-orders').innerHTML = loadRow(7);
+  try {
+    const [orders, c, p] = await Promise.all([
+      apiGet('/salesorders'),
+      apiGet('/customers'),
+      apiGet('/products'),
+    ]);
+    customers = c;
+    products  = p;
+
+    document.getElementById('tb-orders').innerHTML = orders.length === 0
+      ? emptyRow(7)
+      : orders.map(o => `
+          <tr>
+            <td class="td-mono td-muted">#${String(o.id).padStart(4, '0')}</td>
+            <td class="td-bold">${o.customerName}</td>
+            <td class="td-muted">${dateStr(o.orderDate)}</td>
+            <td class="td-right td-muted">${o.items.length}</td>
+            <td>${statusBadge(o.status)}</td>
+            <td class="td-right td-bold">${money(o.totalAmount)}</td>
+            <td>${o.invoice
+                  ? `<span class="chip b-blue" style="background:#dbeafe;color:#1d4ed8">${o.invoice.invoiceNumber}</span>`
+                  : '<span class="td-muted">—</span>'}</td>
+          </tr>`).join('');
+  } catch (err) {
+    document.getElementById('tb-orders').innerHTML = emptyRow(7, 'Failed to load');
+    toast('Orders: ' + err.message, 'error');
+  }
+}
+
+function openOrderModal() {
+  if (customers.length === 0) { toast('Add a customer first.', 'info'); return; }
+  if (products.length === 0)  { toast('Add a product first.',  'info'); return; }
+
+  const custOpts = customers
+    .map(c => `<option value="${c.id}">${c.fullName} — ${c.email}</option>`)
+    .join('');
+
+  openModal(
+    'Create Sales Order',
+    `<form id="f-ord" class="fg" onsubmit="submitOrder(event)">
+      <div class="f-group">
+        <label>Customer <span class="req">*</span></label>
+        <select name="customerId" required>
+          <option value="">Select customer…</option>
+          ${custOpts}
+        </select>
+      </div>
+      <div class="f-group">
+        <label>Notes</label>
+        <textarea name="notes" placeholder="Optional notes" rows="2"></textarea>
+      </div>
+      <div class="f-group">
+        <div class="items-box">
+          <div class="items-box-head">
+            <span>Order Items</span>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="addItem()">+ Add Item</button>
+          </div>
+          <div id="items-list"></div>
+        </div>
+      </div>
+    </form>`,
+    `<button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+     <button class="btn btn-primary" onclick="document.getElementById('f-ord').requestSubmit()">Place Order</button>`,
+    true
+  );
+
+  addItem(); // start with one row
+}
+
+function buildProductOptions() {
+  return products
+    .map(p => `<option value="${p.id}">${p.name} — ${money(p.price)} (stock: ${p.stockQuantity})</option>`)
+    .join('');
+}
+
+function addItem() {
+  const list = document.getElementById('items-list');
+  const row  = document.createElement('div');
+  row.className = 'item-row';
+  row.innerHTML =
+    `<select required>
+       <option value="">Select product…</option>
+       ${buildProductOptions()}
+     </select>
+     <input type="number" min="1" value="1" placeholder="Qty" required />
+     <button type="button" class="item-rm" onclick="removeItem(this)" title="Remove">×</button>`;
+  list.appendChild(row);
+}
+
+function removeItem(btn) {
+  const list = document.getElementById('items-list');
+  if (list.children.length > 1) {
+    btn.closest('.item-row').remove();
+  } else {
+    toast('An order needs at least one item.', 'info');
+  }
+}
+
+async function submitOrder(e) {
+  e.preventDefault();
+  const f    = e.target;
+  const btn  = submitBtn();
+  const rows = document.querySelectorAll('#items-list .item-row');
+
+  const items = [];
+  for (const row of rows) {
+    const productId = parseInt(row.querySelector('select').value);
+    const quantity  = parseInt(row.querySelector('input').value);
+    if (!productId || !quantity || quantity < 1) {
+      toast('Fill in all item rows correctly.', 'error');
+      return;
+    }
+    items.push({ productId, quantity });
+  }
+
+  setBusy(btn, 'Placing…');
+  try {
+    await apiPost('/salesorders', {
+      customerId: parseInt(f.customerId.value),
+      notes:      f.notes.value || null,
+      items,
+    });
+    closeModal();
+    toast('Order placed! Invoice auto-generated. ✅', 'success');
+    loadOrders();
+  } catch (err) {
+    toast('Error: ' + err.message, 'error');
+    setIdle(btn, 'Place Order');
+  }
+}
+
+/* ─────────────────────────────────────────
+   INIT
+──────────────────────────────────────────*/
+loadDashboard();
+</script>
+</body>
+</html>
